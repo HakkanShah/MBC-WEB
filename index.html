@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#110f19">
+<title>MARO BC • Desi AR shooter for Android</title>
+<meta name="description" content="Play a Desi AR shooter in your own room. Five modes, virtual robots and three weapons on Android.">
+<style>
+@font-face{font-family:Street;src:url(bangers.ttf);font-display:swap}
+@font-face{font-family:Space;src:url(space_grotesk.ttf);font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#110f19;color:#fff9ea;font:17px/1.5 Space,sans-serif}
+main{max-width:1180px;margin:auto;padding:0 5vw 40px}nav,footer{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid #463f56}
+a{color:inherit;text-underline-offset:4px}b,h1,h2,h3,.action{font:normal 36px/1 Street,sans-serif;letter-spacing:.03em;margin:0}
+i{color:#ffcd23;font-style:normal}nav a{font-size:15px}header{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;padding:60px 0;gap:3%}
+h1{font-size:clamp(74px,9vw,125px);line-height:.91;transform:rotate(-3deg);text-shadow:4px 5px #120e18,7px 9px #f43564}
+p{max-width:39ch;margin:28px 0 22px}small{display:block;color:#cbc3d5;margin-top:12px;font-size:14px}
+.art{background:url(gully.webp) var(--x) var(--y)/303% 303%;aspect-ratio:1;border:3px solid #fff9ea;box-shadow:6px 7px #f43564}
+.hero{--x:99.5%;--y:50%;transform:rotate(4deg);position:relative;box-shadow:10px 10px #21cdeb}
+.hero span{position:absolute;left:-5%;bottom:6%;transform:rotate(-9deg);background:#ffcd23;color:#110f19;padding:7px 18px;font:28px Street;border:3px solid #110f19}
+.action{display:inline-flex;gap:22px;align-items:center;background:#ffcd23;color:#110f19;padding:14px 26px;clip-path:polygon(4% 0,96% 0,100% 50%,96% 100%,0 100%);text-decoration:none;font-size:30px}
+.action:hover{background:#35dcff}h2{font-size:44px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;margin:24px 0 40px}
+article{--x:.5%;--y:.5%}article:nth-child(2),article:nth-child(5){--x:50%}article:nth-child(3){--x:99.5%}article:nth-child(n+4){--y:50%}
+h3{margin:18px 0 0;font-size:25px}details{padding:18px 0;border-top:1px solid #463f56;color:#cbc3d5}summary{cursor:pointer;color:#fff9ea;font-weight:bold}footer{font-size:14px;border:0}
+@media(max-width:740px){header{grid-template-columns:1fr;padding:34px 0;gap:32px}.hero{width:86%;margin:auto}.grid{grid-template-columns:1fr 1fr}h1{font-size:20vw}h2{font-size:38px}b{font-size:29px}footer{flex-wrap:wrap;gap:10px}}
+</style>
+<main>
+<nav><b>MARO <i>BC</i></b><a href="#play">How to play</a></nav>
+<header>
+<div><h1>Apna room.<br><i>Apna kaand.</i></h1>
+<p>Defend your room from a swarm of virtual bots. Point your phone, line up the shot and let the Hinglish commentary judge your aim.</p>
+<a class="action" id="download" href="https://github.com/HakkanShah/MBC-WEB/releases">View releases</a>
+<small id="version">Android 8+ • Public APK coming soon</small></div>
+<div class="hero art" role="img" aria-label="Illustrated MARO BC hero"><span>DESI AR SHOOTER</span></div>
+</header>
+<h2>Pick your <i>kalesh</i></h2>
+<section class="grid">
+<article><div class="art"></div><h3>Survival</h3>Hold off waves.</article>
+<article><div class="art"></div><h3>Drone hunt</h3>Track every drone.</article>
+<article><div class="art"></div><h3>Boss battle</h3>Take on the Titan.</article>
+<article><div class="art"></div><h3>Training</h3>Warm up your aim.</article>
+<article><div class="art"></div><h3>Jo dikhe usko maro</h3>Crack virtual surfaces.</article>
+</section>
+<details id="play" open><summary>How do I play?</summary>Stay still in a clear space, away from people and pets. Choose Practice, allow camera access and slowly scan a well-lit floor. Turn your phone to aim. Hold the bullet to fire. ARCore is optional.</details>
+<details><summary>Installing and updating</summary>Use only the official APK here. Android may ask you to allow installs from this source. Keep Play Protect on. After installation you can disable that permission. Check Settings → Updates for new versions.</details>
+<details><summary>Privacy and feedback</summary>Camera frames stay on your phone. The game checks GitHub for updates. GitHub receives normal web request information, including your IP. Settings → Feedback opens an email draft. Preview or remove the device and session report before sending. Reports sent to the developer are used to investigate issues. Email us to request deletion.</details>
+<footer><a href="mailto:hakkanparbej@gmail.com">hakkanparbej@gmail.com</a><a href="https://github.com/HakkanShah/MBC-WEB/releases">Release history ↗</a></footer>
+</main>
+<script>
+const repo='HakkanShah/MBC-WEB';
+fetch('https://api.github.com/repos/'+repo+'/releases/latest').then(r=>r.ok?r.json():null).then(r=>{
+ if(!r||!/^v\d+\.\d+\.\d+$/.test(r.tag_name)||r.prerelease||r.draft)return;
+ const file=r.assets.find(a=>a.name==='MaroBC.apk'&&a.state==='uploaded');
+ if(!file||!r.assets.some(a=>a.name==='update.json'))return;
+ const button=document.querySelector('#download');
+ button.href='https://github.com/'+repo+'/releases/download/'+r.tag_name+'/MaroBC.apk';
+ button.textContent='Download APK';
+ document.querySelector('#version').textContent='Android 8+ • '+r.tag_name+' • '+Math.ceil(file.size/1048576)+' MB';
+}).catch(()=>{document.querySelector('#version').textContent='Android 8+ • Check releases for downloads'});
+</script>
+</html>
