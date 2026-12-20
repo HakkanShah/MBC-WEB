@@ -6,38 +6,86 @@
 <meta name="theme-color" content="#141316">
 <title>MARO BC — Desi AR shooter for Android</title>
 <meta name="description" content="Your room, five ways to play. Aim with your phone and take on virtual drones in MARO BC, a Desi AR shooter for Android.">
+<link rel="canonical" href="https://hakkanshah.github.io/MBC-WEB/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MARO BC">
+<meta property="og:url" content="https://hakkanshah.github.io/MBC-WEB/">
+<meta property="og:title" content="MARO BC — Desi AR shooter for Android">
+<meta property="og:description" content="Apna room. Apna kaand. Aim your phone at virtual drones in your own room. Five modes, one Final Boss. Free APK for Android 8+.">
+<meta property="og:image" content="https://hakkanshah.github.io/MBC-WEB/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MARO BC key art: a grinning hero giving a thumbs up in a graffiti alley beside the MARO BC logo.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MARO BC — Desi AR shooter for Android">
+<meta name="twitter:description" content="Apna room. Apna kaand. Aim your phone at virtual drones in your own room.">
+<meta name="twitter:image" content="https://hakkanshah.github.io/MBC-WEB/share.jpg">
 <link rel="icon" href="launcher.webp">
-<link rel="preload" href="bangers.ttf" as="font" crossorigin>
-<link rel="preload" href="street.webp" as="image">
+<link rel="apple-touch-icon" href="launcher.webp">
+<link rel="preload" href="bangers.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="space_grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="street-sm.webp" as="image" fetchpriority="high" media="(max-width:700px)">
+<link rel="preload" href="street.webp" as="image" fetchpriority="high" media="(min-width:701px)">
 <link rel="stylesheet" href="street.css">
 <script defer src="release.js"></script>
 </head>
 <body>
 <nav class="wrap" aria-label="Main">
 <a href="#top" class="brand">MARO <em>BC</em></a>
-<a href="#modes">Modes</a><a href="#guide">How to play</a>
+<a href="#trailer">Trailer</a><a href="#modes">Modes</a>
+<a href="#screens" class="wide">Screens</a><a href="#guide" class="wide">How to play</a>
 <a href="#support" class="help">Help</a>
 </nav>
 <main id="top">
 <header>
-<div class="scene"><img src="badge.webp" alt="MARO BC" width="1024" height="768" fetchpriority="high"></div>
+<div class="scene"><img src="badge.webp" srcset="badge-sm.webp 560w, badge.webp 900w" sizes="(max-width:600px) 62vw, (max-width:850px) 54vw, min(46vw,700px)" alt="MARO BC" width="900" height="675" fetchpriority="high" decoding="async"></div>
 <div class="intro">
 <h1>Apna room. <em>Apna kaand.</em></h1>
 <p>Aim your phone at virtual drones in your room.<br> Miss a shot? The game roasts you in Hinglish.</p>
 <a id="download" href="https://github.com/HakkanShah/MBC-WEB/releases"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-6-6 6 6 6-6M3 16v5h18v-5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><span>View releases</span></a>
 <small id="version" aria-live="polite">Android 8+ · Desi AR shooter</small>
+<a href="#trailer" class="ghost"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Watch the 25s trailer</a>
 </div>
 </header>
+<section id="trailer">
+<div class="wrap">
+<h2>25 seconds of <strong>kaand</strong></h2>
+<div class="player">
+<video id="reel" poster="trailer-poster.webp" preload="none" playsinline controls width="1080" height="1920">
+<source src="trailer.mp4" type="video/mp4">
+Your browser cannot play this video. <a href="trailer.mp4">Download the trailer</a> instead.
+</video>
+<button id="play" type="button" aria-label="Play the MARO BC trailer">
+<svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+</button>
+</div>
+<small>Sound on for the full effect. AR shots in the trailer are staged previews.</small>
+</div>
+</section>
 <section id="modes">
 <div class="wrap">
 <h2>Pick your <strong>kalesh</strong></h2>
 <div class="grid">
-<article><div class="cover"></div><h3>Survival</h3><p>Hold off wave after wave of bots.</p></article>
-<article><div class="cover"></div><h3>Drone hunt</h3><p>Spot the drones and clear the sky.</p></article>
-<article><div class="cover"></div><h3>Boss battle</h3><p>Go head-to-head with the Titan.</p></article>
-<article><div class="cover"></div><h3>Training</h3><p>Practise on one drone at a time.</p></article>
-<article><div class="cover"></div><h3>Jo dikhe usko maro</h3><p>Leave virtual cracks on a wall. No bots, no score.</p></article>
+<article><img class="cover" src="mode-survival.webp" alt="Comic art: a swarm of armoured drones diving over an old Indian city skyline." width="440" height="440" loading="lazy" decoding="async"><h3>Survival</h3><p>Hold off wave after wave of bots.</p></article>
+<article><img class="cover" src="mode-dronehunt.webp" alt="Comic art: an armed quadcopter banking over rooftop water tanks against a blue sky." width="440" height="440" loading="lazy" decoding="async"><h3>Drone hunt</h3><p>Spot the drones and clear the sky.</p></article>
+<article><img class="cover" src="mode-boss.webp" alt="Comic art: the Titan, an armoured gorilla, roaring under purple lightning." width="440" height="440" loading="lazy" decoding="async"><h3>Boss battle</h3><p>Go head-to-head with the Titan.</p></article>
+<article><img class="cover" src="mode-training.webp" alt="Comic art: a round bullseye drone hovering over a training yard." width="440" height="440" loading="lazy" decoding="async"><h3>Training</h3><p>Practise on one drone at a time.</p></article>
+<article><img class="cover" src="mode-freeplay.webp" alt="Comic art: a brick wall bursting apart in a yellow blast." width="440" height="440" loading="lazy" decoding="async"><h3>Jo dikhe usko maro</h3><p>Leave virtual cracks on a wall. No bots, no score.</p></article>
 </div>
+</div>
+</section>
+<section id="screens">
+<div class="wrap">
+<h2>Asli <em>screens</em></h2>
+<div class="reel" role="region" aria-label="Game screenshots, scrollable">
+<figure><img src="shot-room.webp" alt="Three drones hovering in a sunlit living room, seen over the player's pistol." width="1400" height="646" loading="lazy" decoding="async"><figcaption>Your living room is the arena.</figcaption></figure>
+<figure><img src="shot-modes.webp" alt="Mode select screen with five comic-styled cards: Survival, Drone Hunt, Final Boss, Training and Free Play." width="1400" height="646" loading="lazy" decoding="async"><figcaption>Five modes, one tap away.</figcaption></figure>
+<figure><img src="shot-arsenal.webp" alt="Arsenal screen showing the Kestrel Rifle with magazine, reload, damage and fire-rate stats." width="1400" height="646" loading="lazy" decoding="async"><figcaption>Arsenal with real stats.</figcaption></figure>
+<figure><img src="shot-rooftop.webp" alt="Drones over a Mumbai rooftop at sunset, rifle raised." width="1400" height="646" loading="lazy" decoding="async"><figcaption>Take it to the chhat.</figcaption></figure>
+<figure><img src="shot-boss.webp" alt="The Titan boss filling the screen on a rooftop, health bar at 85 percent." width="1400" height="646" loading="lazy" decoding="async"><figcaption>Final Boss: the Titan.</figcaption></figure>
+<figure><img src="shot-victory.webp" alt="Victory screen showing score 2280, 12 KOs, 72 percent accuracy." width="1400" height="646" loading="lazy" decoding="async"><figcaption>Score, KOs, accuracy.</figcaption></figure>
+</div>
+<small>In-game screens. The AR shots are staged previews, not camera captures.</small>
 </div>
 </section>
 <section id="guide" class="wrap">

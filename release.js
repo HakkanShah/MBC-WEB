@@ -1,3 +1,14 @@
+const reel = document.querySelector('#reel');
+const playButton = document.querySelector('#play');
+if (reel && playButton) {
+  const reveal = () => reel.parentElement.classList.add('on');
+  playButton.addEventListener('click', () => {
+    reveal();
+    reel.play().catch(reveal);
+  });
+  reel.addEventListener('play', reveal);
+}
+
 const repo = 'HakkanShah/MBC-WEB';
 const version = document.querySelector('#version');
 async function loadRelease() {
