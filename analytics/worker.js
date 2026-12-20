@@ -117,6 +117,33 @@ export default {
       const n = await apkTotal(env, false);
       return Response.json({ apk_downloads: n }, { headers: cors });
     }
+    // /t — open this in a phone browser to see exactly what the Worker decides
+    if (url.pathname === '/t') {
+      const ua = req.headers.get('User-Agent') || '';
+      const cf = req.cf || {};
+      const isBot = BOTS.test(ua);
+      const isDC = !!(cf.asOrganization && DC.test(cf.asOrganization));
+      const when = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true,
+        day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+      let verdict;
+      if (isBot) verdict = 'BLOCKED — your browser\'s user agent matched the bot list.';
+      else if (isDC) verdict = 'BLOCKED — your network matched the datacenter list.';
+      else {
+        const r = await tg(env, 'sendMessage', { text:
+          `🧪 <b>Self test</b>\n${line(cf, ua)}\n🕐 ${esc(when)}` });
+        verdict = r ? 'OK — a test message was just sent to your Telegram.'
+                    : 'FAILED — Telegram refused the message. Check BOT_TOKEN and CHAT_ID.';
+      }
+      return new Response(
+        verdict + '\n\n' +
+        'where   : ' + ([cf.city, cf.region, cf.country].filter(Boolean).join(', ') || 'unknown') + '\n' +
+        'network : ' + (cf.asOrganization || 'unknown') + '\n' +
+        'bot list: ' + (isBot ? 'MATCHED' : 'no') + '\n' +
+        'dc list : ' + (isDC ? 'MATCHED' : 'no') + '\n' +
+        'agent   : ' + ua + '\n',
+        { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', ...cors } });
+    }
+
     if (url.pathname !== '/e' || req.method !== 'POST')
       return new Response('ok', { headers: cors });
 
