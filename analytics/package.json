@@ -1,0 +1,12 @@
+{
+  "name": "mbc-insight",
+  "private": true,
+  "description": "Telegram relay for MARO BC landing page visits",
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  },
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "test": "node worker.test.mjs"
+  }
+}

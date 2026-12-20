@@ -40,53 +40,83 @@ total as JSON.
 Come back after the window and you are announced again, as a returning visitor.
 That is the behaviour you asked for: recurring visits yes, reloads no.
 
-## Setup (about ten minutes)
+## Setup A — from the Cloudflare dashboard, phone only
 
-**1. Make the bot.** In Telegram talk to **@BotFather** → `/newbot` → choose a
-name. It gives you a token like `8123456789:AAH…`. Keep it off-screen.
+No terminal needed. Cloudflare builds this folder straight from GitHub and
+redeploys on every push.
 
-**2. Get your chat id.** Send your new bot any message, then open
+**1. Telegram bot.** In Telegram, talk to **@BotFather** -> `/newbot` -> pick a
+name and a username ending in `bot`. It gives you a token like
+`8123456789:AAH...`. Never paste that token into a chat or a commit.
+
+**2. Chat id.** Send your new bot any message, then open
 `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser and read
-`result[0].message.chat.id`. For a group, add the bot to the group first; group
-ids start with `-100`.
+`result[0].message.chat.id`.
 
-**3. Deploy the Worker.**
+**3. Create the Worker from this repo.** At `dash.cloudflare.com` (free plan,
+no card), go to **Workers & Pages** -> **Create application** -> **GitHub** ->
+authorise -> pick `HakkanShah/MBC-WEB`. Then, before deploying:
+
+| Field | Value |
+|---|---|
+| Worker name | `mbc-insight` — must match `name` in `wrangler.toml` or the build fails |
+| Root directory | `analytics` |
+| Build command | leave empty |
+| Deploy command | `npx wrangler deploy` |
+
+Select **Save and Deploy**. The Worker appears at
+`https://mbc-insight.<your-subdomain>.workers.dev`. The cron trigger in
+`wrangler.toml` is applied by the same deploy.
+
+**4. Add the three secrets.** On the Worker: **Settings** -> under **Variables
+and Secrets** select **Add** -> type **Secret** -> add each of these, then
+**Deploy**:
+
+| Variable name | Value |
+|---|---|
+| `BOT_TOKEN` | the BotFather token |
+| `CHAT_ID` | the chat id from step 2 |
+| `SALT` | any long random string, used to hash visitor IPs |
+
+**5. Check it.** Open `https://mbc-insight.<your-subdomain>.workers.dev/stats`
+in a browser: it should return `{"apk_downloads":27}` or similar.
+
+**6. Switch the page on.** Put the Worker URL in `ENDPOINT` at the top of
+`../insight.js` (no trailing slash) and push. That one line is the on/off
+switch: leave it empty and the script does nothing at all.
+
+**7. Optional — the "+N new downloads" ping.** It needs somewhere to remember
+the previous total. On the Worker: **Settings** -> **Bindings** -> **Add** ->
+**KV Namespace**, create or pick a namespace, and set the variable name to
+`MBC`. Without this the hourly cron still runs but stays quiet, and the
+running total still appears on every download message.
+
+**8. Optional — a GitHub token.** Unauthenticated GitHub API calls are capped
+at 60 an hour per IP, shared across Cloudflare. The cron needs 24 a day, so
+this is rarely necessary; if the totals come back empty, add a `GH_TOKEN`
+secret the same way as step 4, using a fine-grained token with no permissions.
+
+## Setup B — from a terminal
 
 ```bash
 cd analytics
+npm install
 npx wrangler login
-npx wrangler secret put BOT_TOKEN     # paste the BotFather token
-npx wrangler secret put CHAT_ID       # paste the chat id
-npx wrangler secret put SALT          # any long random string, e.g. openssl rand -hex 32
+npx wrangler secret put BOT_TOKEN
+npx wrangler secret put CHAT_ID
+npx wrangler secret put SALT
 npx wrangler deploy
 ```
 
-Wrangler prints the URL, something like
-`https://mbc-insight.<your-subdomain>.workers.dev`.
+For the optional KV namespace: `npx wrangler kv namespace create MBC`, paste
+the printed id into `wrangler.toml`, uncomment the three `kv_namespaces`
+lines, and deploy again.
 
-**4. Switch the page on.** Put that URL in `ENDPOINT` at the top of
-`../insight.js`, commit, push. That one line is the on/off switch — leave it
-empty and the script does nothing at all.
+## Before you go live — say so on the site
 
-**5. Optional — "+N new downloads" pings.**
-
-```bash
-npx wrangler kv namespace create MBC
-```
-
-Paste the id into `wrangler.toml`, uncomment the three `kv_namespaces` lines,
-`npx wrangler deploy` again. Without this the hourly cron still runs but stays
-quiet, and the running total still appears on every download message.
-
-**6. Optional — a GitHub token.** Unauthenticated GitHub API calls are capped at
-60 an hour per IP, shared across Cloudflare. The cron only needs 24 a day, so
-this is rarely necessary, but if the totals start coming back empty:
-`npx wrangler secret put GH_TOKEN` with a fine-grained token that has no
-permissions at all (public read is enough).
-
-**7. Required before you go live — say so on the site.** The FAQ currently tells
-visitors that only GitHub sees their request details. Once the Worker is on,
-that is no longer the whole story. Add this to the *What stays private?* answer:
+The FAQ tells visitors that only GitHub sees their request details. Once the
+Worker is on, that is no longer the whole story. Add this to the
+*What stays private?* answer:
 
 > This site also sends an anonymous visit note to a private endpoint I own:
 > country, network, device type, where you came from, how far you scrolled and
