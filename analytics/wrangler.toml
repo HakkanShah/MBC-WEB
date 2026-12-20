@@ -1,0 +1,15 @@
+name = "mbc-insight"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# hourly check of the GitHub release download counts
+[triggers]
+crons = ["17 * * * *"]
+
+# Optional. Only needed for the "+N new APK downloads" ping, which has to
+# remember the previous total. Create it with:
+#   npx wrangler kv namespace create MBC
+# then paste the id it prints and uncomment these three lines.
+# [[kv_namespaces]]
+# binding = "MBC"
+# id = "paste-the-id-here"
