@@ -63,6 +63,9 @@ T('returning visitor labelled, no stray "se"',
   n()===k+1 && /Wapas aaya<\/b> — 4th visit/.test(last()) && /3 din pehle/.test(last()) && /direct \/ link se\n/.test(last()) && !/se se/.test(last()));
 console.log('    ->',JSON.stringify(last()));
 
+k=n(); await hit({t:'visit',sid:'s.1',n:1,first:Date.now(),s:{top:0,secs:2,vid:-1}},{ip:'49.37.5.5'});
+T('a visit that arrives with stats shows them straight away', /📊 scroll 0% · 2s/.test(last()), JSON.stringify(last()));
+
 k=n(); await hit({t:'visit',sid:'f.1',n:22,first:Date.now()-40*86400000},{ip:'49.37.7.7'});
 T('ordinal past twenty reads right', /22nd visit/.test(last()));
 k=n(); await hit({t:'visit',sid:'g.1',n:11,first:Date.now()-40*86400000},{ip:'49.37.7.8'});

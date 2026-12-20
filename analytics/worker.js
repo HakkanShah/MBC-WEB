@@ -167,7 +167,7 @@ export default {
         `\n🔗 ${src ? esc(src) + ' se' : 'direct / link se'}` +
         `\n🕐 ${esc(when)}`;
 
-      const msg = await tg(env, 'sendMessage', { text: body, disable_notification: false });
+      const msg = await tg(env, 'sendMessage', { text: body + tail(e.s), disable_notification: false });
       if (msg && msg.message_id) {
         await remember('m.' + sid, msg.message_id, 3600);
         await remember('b.' + sid, body, 3600);

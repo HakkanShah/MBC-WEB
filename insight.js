@@ -63,20 +63,28 @@
     }
 
     // ---- the visit ping waits for a sign of a human: bots and prefetchers never get here
-    var armed = false;
-    function human() {
+    var armed = false, seen = 0, shownAt = document.hidden ? 0 : Date.now(), tick;
+    function shown() { return seen + (shownAt ? Date.now() - shownAt : 0); }
+    function human(leaving) {
       if (armed) return; armed = true;
-      off();
+      off(); clearInterval(tick);
       if (!isVisit) return;                     // reload: counted, not announced
-      post({ t: 'visit', sid: sid, n: rec.n, first: rec.first, ref: document.referrer || '',
-             scr: innerWidth + 'x' + innerHeight, lang: navigator.language || '',
-             tz: (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || '' });
+      var pl = { t: 'visit', sid: sid, n: rec.n, first: rec.first, ref: document.referrer || '',
+                 scr: innerWidth + 'x' + innerHeight, lang: navigator.language || '',
+                 tz: (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || '' };
+      if (leaving) pl.s = stats();              // opened and left again: send what we have
+      post(pl, !!leaving);
     }
-    var EV = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel'];
-    function on()  { EV.forEach(function (e) { addEventListener(e, human, { once: true, passive: true }); }); }
-    function off() { EV.forEach(function (e) { removeEventListener(e, human); }); }
+    // a wrapper: an event listener would pass the event itself as `leaving`, and a
+    // pointer event on a tab nobody can see is never a person
+    function wake() { if (!document.hidden) human(); }
+    var EV = ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel', 'click', 'pointermove'];
+    function on()  { EV.forEach(function (e) { addEventListener(e, wake, { passive: true }); }); }
+    function off() { EV.forEach(function (e) { removeEventListener(e, wake); }); }
     on();
-    setTimeout(function () { if (!document.hidden) human(); }, 10000);  // reading, not moving
+    // three seconds of a genuinely visible tab is a person too. Counted from the
+    // clock, not from ticks, because a background tab has its timers throttled.
+    tick = setInterval(function () { if (!document.hidden && shown() >= 3000) human(); }, 400);
 
     // ---- scroll depth
     addEventListener('scroll', function () {
@@ -104,9 +112,16 @@
       if (!armed || !isVisit) return;
       post({ t: 'update', sid: sid, s: stats() }, true);
     }
-    addEventListener('visibilitychange', function () {
-      if (document.hidden && !done) { done = true; update(); }
+    // opened, looked for a second, switched away: still a visit worth knowing about
+    function leave() {
+      if (shownAt) { seen += Date.now() - shownAt; shownAt = 0; }
+      if (!armed) { if (seen >= 900) { human(true); done = true; } return; }
+      if (!done) { done = true; update(); }
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) leave();
+      else if (!shownAt) shownAt = Date.now();
     });
-    addEventListener('pagehide', function () { if (!done) { done = true; update(); } });
+    addEventListener('pagehide', leave);
   }
 })();
