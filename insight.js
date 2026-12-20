@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var ENDPOINT = '';            // e.g. 'https://mbc-insight.yourname.workers.dev'
+  var ENDPOINT = 'https://mbc-insight.hakkanparbej.workers.dev';
   var WINDOW   = 30 * 60 * 1000; // a reload inside this window is the SAME visit
 
   if (!ENDPOINT) return;                        // not configured yet
