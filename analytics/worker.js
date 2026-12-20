@@ -106,8 +106,10 @@ function tail(s) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    const reqOrigin = req.headers.get('Origin') || '';
+    const mine = reqOrigin === SITE || reqOrigin === url.origin;
     const cors = {
-      'Access-Control-Allow-Origin': SITE,
+      'Access-Control-Allow-Origin': mine ? reqOrigin : SITE,
       'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type'
     };
@@ -117,7 +119,7 @@ export default {
       const n = await apkTotal(env, false);
       return Response.json({ apk_downloads: n }, { headers: cors });
     }
-    // /t — open this in a phone browser to see exactly what the Worker decides
+    // /t — open this in a phone browser to see exactly where a visit gets lost
     if (url.pathname === '/t') {
       const ua = req.headers.get('User-Agent') || '';
       const cf = req.cf || {};
@@ -125,31 +127,71 @@ export default {
       const isDC = !!(cf.asOrganization && DC.test(cf.asOrganization));
       const when = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true,
         day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-      let verdict;
-      if (isBot) verdict = 'BLOCKED — your browser\'s user agent matched the bot list.';
-      else if (isDC) verdict = 'BLOCKED — your network matched the datacenter list.';
+      let verdict, ok = false;
+      if (isBot) verdict = 'ROKA GAYA — aapke browser ka user agent bot list se match kar gaya.';
+      else if (isDC) verdict = 'ROKA GAYA — aapka network datacenter list se match kar gaya.';
       else {
         const r = await tg(env, 'sendMessage', { text:
           `🧪 <b>Self test</b>\n${line(cf, ua)}\n🕐 ${esc(when)}` });
-        verdict = r ? 'OK — a test message was just sent to your Telegram.'
-                    : 'FAILED — Telegram refused the message. Check BOT_TOKEN and CHAT_ID.';
+        ok = !!r;
+        verdict = r ? 'THEEK HAI — abhi Telegram pe ek test message bheja gaya.'
+                    : 'FAIL — Telegram ne message nahi liya. BOT_TOKEN / CHAT_ID check karo.';
       }
-      return new Response(
-        verdict + '\n\n' +
-        'where   : ' + ([cf.city, cf.region, cf.country].filter(Boolean).join(', ') || 'unknown') + '\n' +
-        'network : ' + (cf.asOrganization || 'unknown') + '\n' +
-        'bot list: ' + (isBot ? 'MATCHED' : 'no') + '\n' +
-        'dc list : ' + (isDC ? 'MATCHED' : 'no') + '\n' +
-        'agent   : ' + ua + '\n',
-        { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', ...cors } });
+      const rows = [
+        ['kahan se', [cf.city, cf.region, cf.country].filter(Boolean).join(', ') || 'pata nahi'],
+        ['network', cf.asOrganization || 'pata nahi'],
+        ['bot list', isBot ? 'MATCH' : 'nahi'],
+        ['dc list', isDC ? 'MATCH' : 'nahi'],
+        ['user agent', ua || '(khali)']
+      ].map(r => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('');
+      const html = `<!doctype html><html lang=hi><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>MBC insight self test</title>
+<style>body{margin:0;padding:18px;background:#101014;color:#f3efe6;
+font:15px/1.55 ui-monospace,Menlo,Consolas,monospace}
+h1{font:700 19px/1.3 system-ui,sans-serif;margin:0 0 14px}
+.v{padding:12px 14px;border-radius:10px;margin:0 0 18px;font-weight:700;
+background:${ok ? '#14341c' : '#3a1414'};border:2px solid ${ok ? '#2f7a3f' : '#a33'}}
+table{border-collapse:collapse;width:100%;margin:0 0 20px}
+th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid #2a2a32;
+word-break:break-all}th{color:#FFD127;width:34%;font-weight:400}
+h2{font:700 15px/1.3 system-ui,sans-serif;margin:0 0 8px;color:#FFD127}
+#b th{width:50%}</style>
+<h1>MBC insight — self test</h1>
+<div class=v>${esc(verdict)}</div>
+<h2>Server ne kya dekha</h2>
+<table>${rows}</table>
+<h2>Browser ne kya kiya</h2>
+<table id=b><tr><th>chal raha hai…</th><td></td></tr></table>
+<script>
+(function(){
+  var out=[], t=document.getElementById('b');
+  function draw(){ t.innerHTML = out.map(function(r){
+    return '<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>'; }).join(''); }
+  function add(k,v){ out.push([k,v]); draw(); }
+  add('webdriver', navigator.webdriver ? 'HAAN — isliye script chup rehti hai' : 'nahi');
+  add('Global Privacy Control', navigator.globalPrivacyControl ? 'ON — isliye script chup rehti hai' : 'off');
+  var ls='nahi'; try { localStorage.setItem('_t','1'); localStorage.removeItem('_t'); ls='haan'; } catch(e){ ls='band — '+e.name; }
+  add('localStorage', ls);
+  add('sendBeacon', navigator.sendBeacon ? 'haan' : 'nahi');
+  add('screen', innerWidth+'x'+innerHeight);
+  add('POST /e', 'bhej raha hai…');
+  fetch('/e', { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(
+    { t:'visit', probe:1, sid:'probe-'+Date.now(), n:1, ref:'', scr:innerWidth+'x'+innerHeight }) })
+    .then(function(r){ out[out.length-1]=['POST /e', r.status+' '+(r.ok?'— pahunch gaya, Telegram dekho':'— rok diya gaya')]; draw(); })
+    .catch(function(err){ out[out.length-1]=['POST /e','BLOCK — '+err]; draw(); });
+})();
+</script>
+</html>`;
+      return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store', ...cors } });
     }
 
     if (url.pathname !== '/e' || req.method !== 'POST')
       return new Response('ok', { headers: cors });
 
     // --- gate: only our own page, only a plausible browser
-    const origin = req.headers.get('Origin') || '';
-    if (origin && origin !== SITE) return new Response('no', { status: 403, headers: cors });
+    if (reqOrigin && !mine) return new Response('no', { status: 403, headers: cors });
     const ua = req.headers.get('User-Agent') || '';
     if (!ua || BOTS.test(ua)) return new Response('ok', { headers: cors });
 
@@ -181,13 +223,14 @@ export default {
 
     if (e.t === 'visit') {
       // same IP + browser again within the window: already announced, stay quiet
-      if (await seen('v.' + who, DEDUPE)) return new Response('ok', { headers: cors });
+      if (!e.probe && await seen('v.' + who, DEDUPE)) return new Response('ok', { headers: cors });
 
       const n = Number(e.n) || 1;
       const back = n > 1 && e.first
         ? Math.max(0, Math.round((Date.now() - Number(e.first)) / 86400000)) : null;
       const src = source(e.ref);
-      const head = n > 1 ? `🔁 <b>Wapas aaya</b> — ${ord(n)} visit` : `👀 <b>Naya visitor</b>`;
+      const head = e.probe ? `🧪 <b>Page se probe aaya</b>`
+        : n > 1 ? `🔁 <b>Wapas aaya</b> — ${ord(n)} visit` : `👀 <b>Naya visitor</b>`;
       const first = back === null ? '' :
         `\n📅 Pehli baar ${back === 0 ? 'aaj' : back === 1 ? 'kal' : back + ' din pehle'}`;
       const body = `${head}${first}\n${line(cf, ua)}` +
