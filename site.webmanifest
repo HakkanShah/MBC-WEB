@@ -1,0 +1,14 @@
+{
+  "name": "MARO BC",
+  "short_name": "MARO BC",
+  "description": "Desi AR drone shooter for Android. Aim your phone at virtual drones in your own room.",
+  "start_url": "/MBC-WEB/",
+  "scope": "/MBC-WEB/",
+  "display": "standalone",
+  "background_color": "#141316",
+  "theme_color": "#141316",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
