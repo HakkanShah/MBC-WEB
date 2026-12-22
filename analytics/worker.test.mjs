@@ -46,7 +46,7 @@ k=n(); await hit({t:'visit',sid:'d.1',n:1,first:Date.now()},{origin:'https://evi
 T('wrong origin rejected', n()===k);
 
 k=n(); await hit({t:'visit',sid:'p.1',n:1,first:Date.now()},
-  {ip:'49.37.4.4',origin:'https://mbc-insight.hakkanparbej.workers.dev'});
+  {ip:'49.37.4.4',origin:'https://w.dev'});
 T('the self-test page may post', n()===k+1);
 k=n(); await hit({t:'visit',sid:'p.2',probe:1,n:1,first:Date.now()},{ip:'49.37.4.4'});
 T('a probe ignores the dedupe window', n()===k+1 && last().includes('probe aaya'));
